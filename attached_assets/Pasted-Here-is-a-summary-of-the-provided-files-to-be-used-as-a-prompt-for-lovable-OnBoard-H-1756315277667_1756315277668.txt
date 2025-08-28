@@ -1,0 +1,41 @@
+Here is a summary of the provided files to be used as a prompt for "lovable".
+
+---
+
+## OnBoard HHRR: Sistema de Gestión de RRHH 🇻🇪
+
+### 🎯 Objetivo del Proyecto
+Desarrollar un sistema integral de gestión de Recursos Humanos (RRHH) adaptado al contexto venezolano. La aplicación, llamada **OnBoard HHRR**, debe ser robusta, segura y tener una interfaz de usuario limpia, moderna y fácil de usar, con una paleta de colores corporativos y agradables, similar a la estética de BambooHR.
+
+---
+
+### 📋 Módulos Principales
+El sistema se divide en 6 módulos principales con flujos interconectados:
+
+* **Módulo 1: Autenticación y Gestión de Roles** 🔐
+    Controla el acceso seguro al sistema mediante autenticación, un sistema de roles jerárquicos (6 niveles) y permisos granulares. Solo los empleados del área de RRHH tienen acceso a la aplicación.
+* **Módulo 2: Gestión de Empleados y Expedientes** 👥
+    Administra el ciclo de vida completo del empleado, desde el reclutamiento hasta el egreso. Incluye la gestión de candidatos, el registro de nuevos empleados y la actualización de expedientes digitales.
+* **Módulo 3: Gestión de Contratos y Movimientos** 📄
+    Administra contratos laborales y movimientos internos como ascensos y traslados. Incluye validaciones automáticas y flujos de aprobación, con tipos de contratos específicos para la legislación venezolana (indefinido, determinado, obra, pasantía).
+* **Módulo 4: Gestión de Períodos de Prueba** ⏱️
+    Gestiona de forma unificada los períodos de prueba para nuevos ingresos y movimientos internos. El módulo tiene un sistema de alertas automáticas y permite a los supervisores completar evaluaciones de feedback.
+* **Módulo 5: Gestión de Egresos** 🚪
+    Administra el proceso de salida de empleados con un flujo de trabajo de aprobación, validaciones y cierre de expedientes. En caso de egreso de un supervisor, el sistema reasigna automáticamente a los subordinados.
+* **Módulo 6: Dashboard y Reportes** 📊
+    Proporciona una visualización de datos en tiempo real con indicadores clave de gestión (KPIs) y reportes personalizados según el rol del usuario.
+
+---
+
+### 🎨 Requerimientos de Diseño de Interfaz (UI)
+La interfaz de usuario debe ser:
+* **Limpieza y modernidad**: Un diseño minimalista y profesional que priorice la usabilidad.
+* **Paleta de colores**: Utilizar colores corporativos agradables y no saturados, evocando una sensación de confianza y profesionalismo. Considerar una estética similar a la aplicación **BambooHR**. * **Elementos clave**: El diseño debe incluir un **sidebar colapsible** con navegación intuitiva y jerárquica, así como un dashboard principal que muestre las estadísticas de forma clara.
+
+---
+
+### ⚙️ Funcionalidades Críticas
+* **Validaciones venezolanas**: El sistema debe validar cédulas con los formatos `V-12345678` y `E-12345678` para venezolanos y extranjeros, respectivamente.
+* **Flujos de aprobación**: Los procesos críticos como la asignación de roles y los movimientos internos deben tener flujos de aprobación claros.
+* **Auditoría y seguridad**: Todas las acciones importantes en el sistema deben ser auditadas para garantizar la trazabilidad de las operaciones.
+* **Roles Jerárquicos**: Los permisos de acceso deben ser granulares y depender del rol del usuario, con roles como Gerente RRHH, Admin RRHH, Supervisor y Empleado Captación.

@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnBoard HHRR - Sistema de Gestión de Recursos Humanos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          borderRadius: {
+            lg: "var(--radius)",
+            md: "calc(var(--radius) - 2px)",  
+            sm: "calc(var(--radius) - 4px)",
+          },
+          colors: {
+            background: "var(--background)",
+            foreground: "var(--foreground)",
+            card: {
+              DEFAULT: "var(--card)",
+              foreground: "var(--card-foreground)",
+            },
+            popover: {
+              DEFAULT: "var(--popover)",
+              foreground: "var(--popover-foreground)",
+            },
+            primary: {
+              DEFAULT: "var(--primary)",
+              foreground: "var(--primary-foreground)",
+            },
+            secondary: {
+              DEFAULT: "var(--secondary)",
+              foreground: "var(--secondary-foreground)",
+            },
+            muted: {
+              DEFAULT: "var(--muted)",
+              foreground: "var(--muted-foreground)",
+            },
+            accent: {
+              DEFAULT: "var(--accent)",
+              foreground: "var(--accent-foreground)",
+            },
+            destructive: {
+              DEFAULT: "var(--destructive)",
+              foreground: "var(--destructive-foreground)",
+            },
+            border: "var(--border)",
+            input: "var(--input)",
+            ring: "var(--ring)",
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+          }
+        },
+      }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/heroicons@2.0.18/24/outline/index.js"></script>
+    <style>
+    :root {
+      --background: hsl(210 40% 98%);
+      --foreground: hsl(222.2 84% 4.9%);
+      --card: hsl(0 0% 100%);
+      --card-foreground: hsl(222.2 84% 4.9%);
+      --popover: hsl(0 0% 100%);
+      --popover-foreground: hsl(222.2 84% 4.9%);
+      --primary: hsl(158 64% 52%);
+      --primary-foreground: hsl(0 0% 100%);
+      --secondary: hsl(215 27.9% 16.9%);
+      --secondary-foreground: hsl(210 20% 98%);
+      --muted: hsl(210 40% 96%);
+      --muted-foreground: hsl(215.4 16.3% 46.9%);
+      --accent: hsl(142 76% 36%);
+      --accent-foreground: hsl(0 0% 100%);
+      --destructive: hsl(0 84.2% 60.2%);
+      --destructive-foreground: hsl(0 0% 98%);
+      --border: hsl(214.3 31.8% 91.4%);
+      --input: hsl(214.3 31.8% 91.4%);
+      --ring: hsl(158 64% 52%);
+      --radius: 8px;
+    }
+    
+    .sidebar-collapsed {
+      width: 4rem;
+    }
+    
+    .sidebar-expanded {
+      width: 16rem;
+    }
+    
+    .chart-bar {
+      background: linear-gradient(to top, var(--primary), var(--accent));
+    }
+    </style>
+</head>
+<body class="bg-background font-sans antialiased">
+    <!-- @COMPONENT: LoginPage -->
+    <div id="loginPage" class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
+        <div class="bg-card rounded-lg shadow-xl w-full max-w-md p-8 border border-border">
+            <!-- Logo y Header -->
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-primary rounded-lg flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-foreground">OnBoard HHRR</h1>
+                <p class="text-muted-foreground mt-2">Sistema de Gestión de Recursos Humanos</p>
+            </div>
+
+            <!-- Formulario de Login -->
+            <form class="space-y-6" data-event="submit:manejarLogin" data-implementation="Validar credenciales y redirigir al dashboard">
+                <div>
+                    <label for="correo" class="block text-sm font-medium text-foreground mb-2">Correo Electrónico</label>
+                    <input 
+                        type="email" 
+                        id="correo" 
+                        name="correo" 
+                        required 
+                        class="w-full px-3 py-2 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all"
+                        placeholder="usuario@empresa.com"
+                        data-mock="true"
+                        data-bind="credenciales.correo"
+                    >
+                </div>
+                
+                <div>
+                    <label for="contrasena" class="block text-sm font-medium text-foreground mb-2">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="contrasena" 
+                        name="contrasena" 
+                        required 
+                        class="w-full px-3 py-2 border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all"
+                        placeholder="••••••••"
+                        data-mock="true"
+                        data-bind="credenciales.contrasena"
+                    >
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="h-4 w-4 text-primary border-border rounded focus:ring-ring" data-mock="true">
+                        <span class="ml-2 text-sm text-muted-foreground">Recordarme</span>
+                    </label>
+                    <a href="#" class="text-sm text-primary hover:text-accent transition-colors" data-mock="true">¿Olvidaste tu contraseña?</a>
+                </div>
+                
+                <button 
+                    type="submit" 
+                    class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-md hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all font-medium"
+                    data-event="click:iniciarSesion"
+                >
+                    Iniciar Sesión
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-xs text-muted-foreground">© 2024 OnBoard HHRR. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginPage -->
+
+    <!-- @COMPONENT: MainApplication -->
+    <div id="mainApp" class="min-h-screen bg-background hidden">
+        <!-- @COMPONENT: Sidebar -->
+        <div id="sidebar" class="fixed left-0 top-0 h-full bg-card border-r border-border transition-all duration-300 sidebar-expanded z-30">
+            <div class="flex items-center justify-between p-4 border-b border-border">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <span id="sidebarTitle" class="font-bold text-foreground">OnBoard HHRR</span>
+                </div>
+                <button id="toggleSidebar" class="p-1 hover:bg-muted rounded-md transition-colors" data-event="click:alternarSidebar">
+                    <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <nav class="p-4 space-y-2">
+                <!-- Dashboard -->
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-primary bg-primary/10 transition-colors" data-event="click:navegarDashboard">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                    </svg>
+                    <span class="sidebar-text">Tablero Principal</span>
+                </a>
+                
+                <!-- Empleados -->
+                <div class="space-y-1">
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" data-event="click:navegarEmpleados">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                        <span class="sidebar-text">Empleados</span>
+                    </a>
+                    <div class="ml-8 space-y-1 sidebar-submenu">
+                        <a href="#" class="block px-3 py-1 text-sm text-muted-foreground hover:text-foreground transition-colors" data-mock="true">Directorio</a>
+                        <a href="#" class="block px-3 py-1 text-sm text-muted-foreground hover:text-foreground transition-colors" data-mock="true">Candidatos</a>
+                        <a href="#" class="block px-3 py-1 text-sm text-muted-foreground hover:text-foreground transition-colors" data-mock="true">Expedientes</a>
+                    </div>
+                </div>
+                
+                <!-- Contratos -->
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" data-event="click:navegarContratos">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span class="sidebar-text">Contratos</span>
+                </a>
+                
+                <!-- Períodos de Prueba -->
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" data-event="click:navegarPeriodosPrueba">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="sidebar-text">Períodos de Prueba</span>
+                </a>
+                
+                <!-- Egresos -->
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" data-event="click:navegarEgresos">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    <span class="sidebar-text">Egresos</span>
+                </a>
+                
+                <!-- Reportes -->
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" data-event="click:navegarReportes">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <span class="sidebar-text">Reportes</span>
+                </a>
+                
+                <!-- Configuración -->
+                <div class="pt-4 border-t border-border">
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" data-event="click:navegarConfiguracion">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span class="sidebar-text">Configuración</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <div id="mainContent" class="ml-64 transition-all duration-300">
+            <!-- Header -->
+            <header class="bg-card border-b border-border px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-semibold text-foreground" data-bind="paginaActual.titulo">Tablero Principal</h2>
+                    <p class="text-sm text-muted-foreground mt-1" data-bind="usuario.saludo">Bienvenido, María García - Gerente RRHR</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Notificaciones -->
+                    <button class="relative p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors" data-event="click:abrirNotificaciones">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <span class="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center" data-bind="notificaciones.cuenta">3</span>
+                    </button>
+                    
+                    <!-- Perfil -->
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-foreground" data-bind="usuario.nombre">María García</p>
+                            <p class="text-xs text-muted-foreground" data-bind="usuario.rol">Gerente RRHR</p>
+                        </div>
+                        <button class="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-medium" data-event="click:abrirMenuPerfil">
+                            MG
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <main class="p-6" id="dashboardContent">
+                <!-- KPIs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-card rounded-lg p-6 border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Empleados Activos</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="estadisticas.empleadosActivos">148</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-xs text-accent mt-2" data-bind="estadisticas.empleadosActivosCambio">+12 este mes</p>
+                    </div>
+
+                    <div class="bg-card rounded-lg p-6 border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Nuevos Ingresos</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="estadisticas.nuevosIngresos">23</p>
+                            </div>
+                            <div class="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-xs text-accent mt-2" data-bind="estadisticas.nuevosIngresosCambio">+8% vs mes anterior</p>
+                    </div>
+
+                    <div class="bg-card rounded-lg p-6 border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Períodos de Prueba</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="estadisticas.periodosPrueba">8</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-xs text-muted-foreground mt-2" data-bind="estadisticas.periodosPruebaCambio">3 vencen esta semana</p>
+                    </div>
+
+                    <div class="bg-card rounded-lg p-6 border border-border">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-muted-foreground">Rotación Mensual</p>
+                                <p class="text-2xl font-bold text-foreground" data-bind="estadisticas.rotacionMensual">2.3%</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <p class="text-xs text-red-600 mt-2" data-bind="estadisticas.rotacionMensualCambio">-0.5% vs mes anterior</p>
+                    </div>
+                </div>
+
+                <!-- Charts and Tables -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Ingresos por Departamento -->
+                    <div class="bg-card rounded-lg p-6 border border-border">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Nuevos Ingresos por Departamento</h3>
+                        <div class="space-y-4">
+                            <!-- @MAP: departamentos.map(dept => ( -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-foreground" data-mock="true">Tecnología</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-muted rounded-full">
+                                        <div class="w-16 h-2 chart-bar rounded-full"></div>
+                                    </div>
+                                    <span class="text-sm text-muted-foreground" data-mock="true">8</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-foreground" data-mock="true">Ventas</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-muted rounded-full">
+                                        <div class="w-12 h-2 chart-bar rounded-full"></div>
+                                    </div>
+                                    <span class="text-sm text-muted-foreground" data-mock="true">6</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-foreground" data-mock="true">Marketing</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-muted rounded-full">
+                                        <div class="w-8 h-2 chart-bar rounded-full"></div>
+                                    </div>
+                                    <span class="text-sm text-muted-foreground" data-mock="true">4</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-foreground" data-mock="true">Operaciones</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-muted rounded-full">
+                                        <div class="w-10 h-2 chart-bar rounded-full"></div>
+                                    </div>
+                                    <span class="text-sm text-muted-foreground" data-mock="true">5</span>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+
+                    <!-- Próximas Acciones -->
+                    <div class="bg-card rounded-lg p-6 border border-border">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Próximas Acciones</h3>
+                        <div class="space-y-4">
+                            <!-- @MAP: proximasAcciones.map(accion => ( -->
+                            <div class="flex items-start space-x-3 p-3 bg-muted/50 rounded-lg">
+                                <div class="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-foreground" data-mock="true">Evaluación de período de prueba</p>
+                                    <p class="text-xs text-muted-foreground mt-1" data-mock="true">Carlos Rodríguez - Desarrollador</p>
+                                    <p class="text-xs text-orange-600 mt-1" data-mock="true">Vence: 15 de Enero</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3 bg-muted/50 rounded-lg">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-foreground" data-mock="true">Proceso de egreso</p>
+                                    <p class="text-xs text-muted-foreground mt-1" data-mock="true">Ana López - Diseñadora</p>
+                                    <p class="text-xs text-red-600 mt-1" data-mock="true">Pendiente: Entrega de equipos</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3 bg-muted/50 rounded-lg">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-foreground" data-mock="true">Renovación de contrato</p>
+                                    <p class="text-xs text-muted-foreground mt-1" data-mock="true">Luis Morales - Analista</p>
+                                    <p class="text-xs text-blue-600 mt-1" data-mock="true">Vence: 28 de Enero</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-card rounded-lg border border-border">
+                    <div class="p-6 border-b border-border">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-foreground">Actividad Reciente</h3>
+                            <a href="#" class="text-sm text-primary hover:text-accent transition-colors" data-mock="true">Ver todo</a>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <!-- @MAP: actividadReciente.map(actividad => ( -->
+                            <div class="flex items-start space-x-4 pb-4 last:pb-0 border-b border-border last:border-b-0">
+                                <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-foreground" data-mock="true"><span class="font-medium">María García</span> registró un nuevo empleado</p>
+                                    <p class="text-xs text-muted-foreground mt-1" data-mock="true">Pedro Sánchez - Desarrollador Frontend • Hace 2 horas</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-4 pb-4 last:pb-0 border-b border-border last:border-b-0">
+                                <div class="w-8 h-8 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-foreground" data-mock="true"><span class="font-medium">Juan Pérez</span> completó su período de prueba</p>
+                                    <p class="text-xs text-muted-foreground mt-1" data-mock="true">Analista de Datos • Hace 4 horas</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-4 pb-4 last:pb-0 border-b border-border last:border-b-0">
+                                <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm text-foreground" data-mock="true"><span class="font-medium">Sistema</span> generó contrato por determinado plazo</p>
+                                    <p class="text-xs text-muted-foreground mt-1" data-mock="true">Carmen Torres - Diseñadora UX • Hace 6 horas</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Employee Management Content -->
+            <main class="p-6 hidden" id="empleadosContent">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-foreground">Gestión de Empleados</h2>
+                    <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-accent transition-colors font-medium" data-event="click:abrirModalNuevoEmpleado">
+                        <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Nuevo Empleado
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="bg-card rounded-lg p-4 mb-6 border border-border">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input type="text" placeholder="Buscar empleado..." class="px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-mock="true">
+                        <select class="px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-mock="true">
+                            <option>Todos los departamentos</option>
+                            <option>Tecnología</option>
+                            <option>Ventas</option>
+                            <option>Marketing</option>
+                        </select>
+                        <select class="px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-mock="true">
+                            <option>Todos los estatus</option>
+                            <option>Activo</option>
+                            <option>Período de prueba</option>
+                            <option>Inactivo</option>
+                        </select>
+                        <select class="px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-mock="true">
+                            <option>Tipo de contrato</option>
+                            <option>Indefinido</option>
+                            <option>Determinado</option>
+                            <option>Por obra</option>
+                            <option>Pasantía</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Employee Table -->
+                <div class="bg-card rounded-lg border border-border overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-muted/50 border-b border-border">
+                                <tr>
+                                    <th class="text-left px-6 py-3 text-sm font-medium text-foreground">Empleado</th>
+                                    <th class="text-left px-6 py-3 text-sm font-medium text-foreground">Cédula</th>
+                                    <th class="text-left px-6 py-3 text-sm font-medium text-foreground">Departamento</th>
+                                    <th class="text-left px-6 py-3 text-sm font-medium text-foreground">Cargo</th>
+                                    <th class="text-left px-6 py-3 text-sm font-medium text-foreground">Contrato</th>
+                                    <th class="text-left px-6 py-3 text-sm font-medium text-foreground">Estado</th>
+                                    <th class="text-right px-6 py-3 text-sm font-medium text-foreground">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border">
+                                <!-- @MAP: empleados.map(empleado => ( -->
+                                <tr class="hover:bg-muted/25 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-sm font-medium" data-mock="true">CS</div>
+                                            <div>
+                                                <p class="font-medium text-foreground" data-mock="true">Carlos Sánchez</p>
+                                                <p class="text-sm text-muted-foreground" data-mock="true">carlos.sanchez@empresa.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-foreground" data-mock="true">V-24567890</td>
+                                    <td class="px-6 py-4 text-sm text-foreground" data-mock="true">Tecnología</td>
+                                    <td class="px-6 py-4 text-sm text-foreground" data-mock="true">Desarrollador Senior</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800" data-mock="true">Indefinido</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800" data-mock="true">Activo</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="flex items-center justify-end space-x-2">
+                                            <button class="p-1 text-muted-foreground hover:text-foreground transition-colors" data-event="click:verEmpleado" data-mock="true">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                </svg>
+                                            </button>
+                                            <button class="p-1 text-muted-foreground hover:text-foreground transition-colors" data-event="click:editarEmpleado" data-mock="true">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-muted/25 transition-colors">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-sm font-medium" data-mock="true">MR</div>
+                                            <div>
+                                                <p class="font-medium text-foreground" data-mock="true">María Rodríguez</p>
+                                                <p class="text-sm text-muted-foreground" data-mock="true">maria.rodriguez@empresa.com</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-foreground" data-mock="true">V-18234567</td>
+                                    <td class="px-6 py-4 text-sm text-foreground" data-mock="true">Marketing</td>
+                                    <td class="px-6 py-4 text-sm text-foreground" data-mock="true">Especialista en Marketing Digital</td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800" data-mock="true">Determinado</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800" data-mock="true">Período de Prueba</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="flex items-center justify-end space-x-2">
+                                            <button class="p-1 text-muted-foreground hover:text-foreground transition-colors" data-event="click:verEmpleado" data-mock="true">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                </svg>
+                                            </button>
+                                            <button class="p-1 text-muted-foreground hover:text-foreground transition-colors" data-event="click:editarEmpleado" data-mock="true">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- @END_MAP )) -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex items-center justify-between mt-6">
+                    <p class="text-sm text-muted-foreground" data-bind="paginacion.info">Mostrando 1-10 de 148 empleados</p>
+                    <div class="flex items-center space-x-2">
+                        <button class="px-3 py-1 text-sm border border-border rounded-md hover:bg-muted transition-colors" data-event="click:paginaAnterior">Anterior</button>
+                        <button class="px-3 py-1 text-sm bg-primary text-primary-foreground rounded-md">1</button>
+                        <button class="px-3 py-1 text-sm border border-border rounded-md hover:bg-muted transition-colors" data-mock="true">2</button>
+                        <button class="px-3 py-1 text-sm border border-border rounded-md hover:bg-muted transition-colors" data-mock="true">3</button>
+                        <button class="px-3 py-1 text-sm border border-border rounded-md hover:bg-muted transition-colors" data-event="click:paginaSiguiente">Siguiente</button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- New Employee Modal -->
+            <div id="modalNuevoEmpleado" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50" data-event="click:cerrarModal">
+                <div class="bg-card rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto m-4" data-event="click:detenerPropagacion">
+                    <div class="p-6 border-b border-border">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-foreground">Registrar Nuevo Empleado</h3>
+                            <button class="p-2 hover:bg-muted rounded-lg transition-colors" data-event="click:cerrarModal">
+                                <svg class="w-5 h-5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <form class="p-6 space-y-6" data-event="submit:registrarEmpleado" data-implementation="Validar datos y registrar empleado">
+                        <!-- Información Personal -->
+                        <div>
+                            <h4 class="text-md font-medium text-foreground mb-4">Información Personal</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Nombres *</label>
+                                    <input type="text" required class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Ej: Juan Carlos" data-bind="nuevoEmpleado.nombres">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Apellidos *</label>
+                                    <input type="text" required class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Ej: González Pérez" data-bind="nuevoEmpleado.apellidos">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Cédula de Identidad *</label>
+                                    <input type="text" required pattern="^[VE]-\d{8}$" class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" placeholder="V-12345678 o E-12345678" data-bind="nuevoEmpleado.cedula" data-implementation="Validar formato venezolano">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Correo Electrónico *</label>
+                                    <input type="email" required class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" placeholder="usuario@empresa.com" data-bind="nuevoEmpleado.correo">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Teléfono</label>
+                                    <input type="tel" class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" placeholder="+58 414-123-4567" data-bind="nuevoEmpleado.telefono">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Fecha de Nacimiento</label>
+                                    <input type="date" class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-bind="nuevoEmpleado.fechaNacimiento">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Información Laboral -->
+                        <div>
+                            <h4 class="text-md font-medium text-foreground mb-4">Información Laboral</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Departamento *</label>
+                                    <select required class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-bind="nuevoEmpleado.departamento">
+                                        <option value="">Seleccionar departamento</option>
+                                        <option value="tecnologia">Tecnología</option>
+                                        <option value="ventas">Ventas</option>
+                                        <option value="marketing">Marketing</option>
+                                        <option value="operaciones">Operaciones</option>
+                                        <option value="rrhh">Recursos Humanos</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Cargo *</label>
+                                    <input type="text" required class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" placeholder="Ej: Desarrollador Frontend" data-bind="nuevoEmpleado.cargo">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Tipo de Contrato *</label>
+                                    <select required class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-bind="nuevoEmpleado.tipoContrato">
+                                        <option value="">Seleccionar tipo</option>
+                                        <option value="indefinido">Contrato Indefinido</option>
+                                        <option value="determinado">Contrato Determinado</option>
+                                        <option value="obra">Contrato por Obra</option>
+                                        <option value="pasantia">Pasantía</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Fecha de Ingreso *</label>
+                                    <input type="date" required class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-bind="nuevoEmpleado.fechaIngreso">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Supervisor Directo</label>
+                                    <select class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" data-bind="nuevoEmpleado.supervisor">
+                                        <option value="">Sin supervisor asignado</option>
+                                        <option value="1">María García - Gerente RRHH</option>
+                                        <option value="2">Carlos López - Jefe de Tecnología</option>
+                                        <option value="3">Ana Martín - Jefe de Ventas</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-foreground mb-2">Salario Base</label>
+                                    <input type="number" step="0.01" class="w-full px-3 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring" placeholder="0.00" data-bind="nuevoEmpleado.salarioBase">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Período de Prueba -->
+                        <div class="bg-muted/50 rounded-lg p-4">
+                            <label class="flex items-center space-x-2">
+                                <input type="checkbox" class="h-4 w-4 text-primary border-border rounded focus:ring-ring" data-bind="nuevoEmpleado.tienePeriodoPrueba">
+                                <span class="text-sm font-medium text-foreground">Aplicar período de prueba</span>
+                            </label>
+                            <p class="text-xs text-muted-foreground mt-2">El período de prueba estándar es de 90 días según la legislación venezolana</p>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="flex items-center justify-end space-x-4 pt-4 border-t border-border">
+                            <button type="button" class="px-4 py-2 text-muted-foreground hover:text-foreground transition-colors" data-event="click:cerrarModal">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="bg-primary text-primary-foreground px-6 py-2 rounded-md hover:bg-accent transition-colors font-medium">
+                                Registrar Empleado
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: MainApplication -->
+
+    <script>
+        // TODO: Implement business logic, API calls, or state management
+        (function() {
+            // Estado de la aplicación
+            let estadoApp = {
+                usuarioAutenticado: false,
+                sidebarColapsado: false,
+                paginaActiva: 'dashboard'
+            };
+
+            // Elementos del DOM
+            const loginPage = document.getElementById('loginPage');
+            const mainApp = document.getElementById('mainApp');
+            const sidebar = document.getElementById('sidebar');
+            const toggleSidebar = document.getElementById('toggleSidebar');
+            const sidebarTitle = document.getElementById('sidebarTitle');
+            const mainContent = document.getElementById('mainContent');
+            const modalNuevoEmpleado = document.getElementById('modalNuevoEmpleado');
+
+            // Función de login simulado
+            function manejarLogin(event) {
+                event.preventDefault();
+                // TODO: Validar credenciales con backend
+                estadoApp.usuarioAutenticado = true;
+                loginPage.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+            }
+
+            // Función para alternar sidebar
+            function alternarSidebar() {
+                estadoApp.sidebarColapsado = !estadoApp.sidebarColapsado;
+                
+                if (estadoApp.sidebarColapsado) {
+                    sidebar.classList.remove('sidebar-expanded');
+                    sidebar.classList.add('sidebar-collapsed');
+                    sidebarTitle.classList.add('hidden');
+                    mainContent.classList.remove('ml-64');
+                    mainContent.classList.add('ml-16');
+                    
+                    // Ocultar texto del sidebar
+                    const sidebarTexts = document.querySelectorAll('.sidebar-text, .sidebar-submenu');
+                    sidebarTexts.forEach(text => text.classList.add('hidden'));
+                } else {
+                    sidebar.classList.remove('sidebar-collapsed');
+                    sidebar.classList.add('sidebar-expanded');
+                    sidebarTitle.classList.remove('hidden');
+                    mainContent.classList.remove('ml-16');
+                    mainContent.classList.add('ml-64');
+                    
+                    // Mostrar texto del sidebar
+                    const sidebarTexts = document.querySelectorAll('.sidebar-text, .sidebar-submenu');
+                    sidebarTexts.forEach(text => text.classList.remove('hidden'));
+                }
+            }
+
+            // Función para mostrar contenido de empleados
+            function mostrarEmpleados() {
+                document.getElementById('dashboardContent').classList.add('hidden');
+                document.getElementById('empleadosContent').classList.remove('hidden');
+                estadoApp.paginaActiva = 'empleados';
+            }
+
+            // Función para mostrar dashboard
+            function mostrarDashboard() {
+                document.getElementById('empleadosContent').classList.add('hidden');
+                document.getElementById('dashboardContent').classList.remove('hidden');
+                estadoApp.paginaActiva = 'dashboard';
+            }
+
+            // Función para abrir modal de nuevo empleado
+            function abrirModalNuevoEmpleado() {
+                modalNuevoEmpleado.classList.remove('hidden');
+            }
+
+            // Función para cerrar modal
+            function cerrarModal() {
+                modalNuevoEmpleado.classList.add('hidden');
+            }
+
+            // Función para registrar empleado
+            function registrarEmpleado(event) {
+                event.preventDefault();
+                // TODO: Validar datos y enviar al backend
+                alert('Empleado registrado exitosamente');
+                cerrarModal();
+            }
+
+            // Event listeners
+            document.addEventListener('DOMContentLoaded', function() {
+                // Login form
+                const loginForm = loginPage.querySelector('form');
+                loginForm.addEventListener('submit', manejarLogin);
+
+                // Sidebar toggle
+                toggleSidebar.addEventListener('click', alternarSidebar);
+
+                // Navigation
+                const dashboardLink = document.querySelector('[data-event="click:navegarDashboard"]');
+                const empleadosLink = document.querySelector('[data-event="click:navegarEmpleados"]');
+                
+                if (dashboardLink) dashboardLink.addEventListener('click', mostrarDashboard);
+                if (empleadosLink) empleadosLink.addEventListener('click', mostrarEmpleados);
+
+                // Modal nuevo empleado
+                const btnNuevoEmpleado = document.querySelector('[data-event="click:abrirModalNuevoEmpleado"]');
+                if (btnNuevoEmpleado) btnNuevoEmpleado.addEventListener('click', abrirModalNuevoEmpleado);
+
+                // Cerrar modal
+                const closeButtons = document.querySelectorAll('[data-event="click:cerrarModal"]');
+                closeButtons.forEach(btn => btn.addEventListener('click', cerrarModal));
+
+                // Form nuevo empleado
+                const formNuevoEmpleado = modalNuevoEmpleado.querySelector('form');
+                if (formNuevoEmpleado) formNuevoEmpleado.addEventListener('submit', registrarEmpleado);
+
+                // Click outside modal to close
+                modalNuevoEmpleado.addEventListener('click', function(event) {
+                    if (event.target === modalNuevoEmpleado) {
+                        cerrarModal();
+                    }
+                });
+
+                // Prevent modal from closing when clicking inside
+                const modalContent = modalNuevoEmpleado.querySelector('[data-event="click:detenerPropagacion"]');
+                if (modalContent) {
+                    modalContent.addEventListener('click', function(event) {
+                        event.stopPropagation();
+                    });
+                }
+            });
+
+            // Auto-login for demo purposes (remove in production)
+            setTimeout(function() {
+                if (!estadoApp.usuarioAutenticado) {
+                    manejarLogin(new Event('submit'));
+                }
+            }, 1000);
+        })();
+    </script>
+</body>
+</html>
